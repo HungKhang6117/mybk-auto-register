@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "MyBK Auto Register",
+  "version": "1.0.0",
+  "description": "Hỗ trợ tự động điều chỉnh đăng ký môn học đợt 2 trên MyBK – HCMUT (v1.0.0).",
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://mybk.hcmut.edu.vn/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "MyBK Auto Register",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mybk.hcmut.edu.vn/*"
+      ],
+      "js": [
+        "content/content-loader.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/*",
+        "core/*"
+      ],
+      "matches": [
+        "https://mybk.hcmut.edu.vn/*"
+      ]
+    }
+  ]
+}

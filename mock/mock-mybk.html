@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBK – Cổng Đăng Ký Môn Học (Môi trường giả lập Mock)</title>
+  <link rel="stylesheet" href="./mock-mybk.css">
+</head>
+<body>
+  <div class="mock-shell">
+    <!-- =========================================================
+         KHU VỰC GIẢ LẬP MYBK (Adapter CHỈ được phép đọc/thao tác trong vùng này)
+         ========================================================= -->
+    <div id="mybkPortalRoot" class="portal-root" data-mybk-portal="true" data-stage="ADJUSTMENT_VIEW" data-period-code="HK262_D2">
+      <!-- Thanh điều hướng trên cùng mô phỏng cổng MyBK HCMUT -->
+      <header class="portal-topbar">
+        <div class="portal-brand">
+          <div class="brand-logo" aria-hidden="true">BK</div>
+          <div>
+            <div class="brand-name">ĐẠI HỌC BÁCH KHOA TP.HCM – MyBK (MOCK)</div>
+            <div class="brand-sub">Hệ thống Đăng ký môn học trực tuyến – Môi trường thử nghiệm an toàn</div>
+          </div>
+        </div>
+        <div class="portal-user">
+          <span class="user-badge" id="portalUserBadge">SV: 2310001 · Nguyễn Văn Bách Khoa</span>
+          <span class="sso-pill sso-active" id="portalSsoStatus">SSO: Đang đăng nhập</span>
+        </div>
+      </header>
+
+      <!-- Thanh đường dẫn (Breadcrumb) -->
+      <nav class="portal-breadcrumb" aria-label="Điều hướng màn hình">
+        <span id="portalBreadcrumbText">Trang chính / Đăng ký môn học / HK262_D2 / Đăng ký - Hiệu chỉnh</span>
+        <span id="portalLoadingBadge" class="loading-pill hidden">Đang tải dữ liệu từ máy chủ...</span>
+      </nav>
+
+      <!-- Banner phản hồi thao tác (Thành công / Lỗi / Trùng lịch / 503) -->
+      <div
+        id="portalFeedbackBanner"
+        class="portal-feedback hidden"
+        role="status"
+        aria-live="polite"
+        data-feedback-seq="0"
+        data-feedback-type=""
+        data-http-status=""
+        data-conflict-course=""
+      ></div>
+
+      <!-- Khung nội dung chính của các màn hình MyBK -->
+      <main id="portalContent" class="portal-content">
+        <!-- Màn hình A: Danh sách đợt đăng ký (PERIOD_LIST) -->
+        <section id="stagePeriodList" class="portal-stage hidden" data-stage-panel="PERIOD_LIST">
+          <div class="panel-box">
+            <div class="panel-header">
+              <h2 class="panel-title">Danh sách đợt đăng ký môn học</h2>
+              <span class="panel-meta">Chọn mã đợt để xem bảng xếp sẵn hoặc hiệu chỉnh</span>
+            </div>
+            <div class="table-wrap">
+              <table class="mybk-table" id="periodListTable">
+                <thead>
+                  <tr>
+                    <th class="col-stt">STT</th>
+                    <th>Mã đợt</th>
+                    <th>Tên đợt đăng ký</th>
+                    <th>Thời gian đăng ký</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="periodListBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Màn hình B: Bảng đăng ký môn học / Xếp sẵn (PRE_REGISTERED_VIEW) -->
+        <section id="stagePreRegistered" class="portal-stage hidden" data-stage-panel="PRE_REGISTERED_VIEW">
+          <div class="panel-box">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="preRegPeriodHeading">Bảng đăng ký môn học – Đợt HK262_D2</h2>
+                <p class="panel-subtitle" id="preRegPeriodMeta">Đăng ký môn học HK262 - Đợt 2 (Hiệu chỉnh &amp; Bổ sung)</p>
+              </div>
+              <div class="summary-pills">
+                <span class="summary-pill">Số môn: <strong id="preRegCourseCount">0</strong></span>
+                <span class="summary-pill">Tổng tín chỉ: <strong id="preRegCreditCount">0</strong></span>
+              </div>
+            </div>
+
+            <div id="preRegCourseList" class="registered-cards"></div>
+
+            <div class="pre-reg-footer">
+              <button id="btnGoHome" type="button" class="mybk-btn mybk-btn-secondary">
+                TRANG CHÍNH
+              </button>
+              <button id="btnGoAdjustment" type="button" class="mybk-btn mybk-btn-primary">
+                ĐĂNG KÝ/ HIỆU CHỈNH
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Màn hình C: Đăng ký / Hiệu chỉnh (ADJUSTMENT_VIEW) -->
+        <section id="stageAdjustment" class="portal-stage" data-stage-panel="ADJUSTMENT_VIEW">
+          <div class="adjustment-layout">
+            <!-- Cột trái: Lịch đăng ký -->
+            <aside class="adjustment-sidebar">
+              <div class="panel-box">
+                <div class="panel-header compact">
+                  <h3 class="panel-title">Lịch đăng ký</h3>
+                </div>
+                <div class="period-code-banner">
+                  Mã đợt: <strong id="adjPeriodCodeLabel">HK262_D2</strong>
+                </div>
+                <table class="mini-schedule-table">
+                  <thead>
+                    <tr>
+                      <th>Từ ngày</th>
+                      <th>Đến ngày</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adjScheduleTableBody">
+                    <tr>
+                      <td>08/12/2026 08:00</td>
+                      <td>12/12/2026 17:00</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="sidebar-stats">
+                  <div class="stat-line">
+                    <span>Môn đã đăng ký:</span>
+                    <strong id="adjCourseCount">0</strong>
+                  </div>
+                  <div class="stat-line">
+                    <span>Tổng số tín chỉ:</span>
+                    <strong id="adjCreditCount">0</strong>
+                  </div>
+                </div>
+                <div class="sidebar-nav">
+                  <button id="btnBackToPreReg" type="button" class="mybk-btn mybk-btn-light full-width">
+                    ← Xem bảng xếp sẵn
+                  </button>
+                  <button id="btnBackToPeriods" type="button" class="mybk-btn mybk-btn-light full-width">
+                    ← Danh sách đợt
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Cột phải: Chọn môn học đăng ký + Phiếu đăng ký -->
+            <div class="adjustment-main">
+              <!-- Khu vực phía trên: Chọn môn học đăng ký -->
+              <div class="panel-box" id="courseSearchPanel">
+                <div class="panel-header compact">
+                  <h2 class="panel-title">Chọn môn học đăng ký</h2>
+                  <span class="panel-meta">Bấm vào tên môn học sau khi tìm để mở danh sách nhóm lớp</span>
+                </div>
+
+                <form id="courseSearchForm" class="search-bar" novalidate>
+                  <input
+                    id="courseSearchInput"
+                    type="text"
+                    class="search-input"
+                    placeholder="Mã môn học/Tên môn học (Để trống => toàn bộ lớp môn học - RẤT CHẬM!!!)"
+                    autocomplete="off"
+                  >
+                  <button id="courseSearchBtn" type="submit" class="mybk-btn mybk-btn-primary search-submit-btn" title="Tìm kiếm môn học">
+                    🔍 Tìm kiếm
+                  </button>
+                </form>
+
+                <div id="searchResultsArea" class="search-results-area" data-search-seq="0" data-search-state="IDLE">
+                  <div class="search-hint-empty">
+                    Nhập mã môn học (VD: <strong>CO2001</strong>, <strong>CO3001</strong>, <strong>CO3005</strong>, <strong>IM1031</strong>, <strong>MT2013</strong>) rồi bấm nút Tìm kiếm.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Khu vực phía dưới: Phiếu đăng ký -> Danh sách đã đăng ký -->
+              <div class="panel-box" id="registrationSlipPanel">
+                <div class="panel-header compact">
+                  <div>
+                    <h2 class="panel-title">Phiếu đăng ký</h2>
+                    <p class="panel-subtitle">Danh sách đã đăng ký</p>
+                  </div>
+                  <span class="panel-meta">Tự động lưu ngay khi chọn hoặc chuyển lớp</span>
+                </div>
+
+                <div id="registeredCourseList" class="registered-cards" data-slip-seq="0"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Màn hình lỗi 503 toàn trang (SERVER_ERROR) -->
+        <section id="stageServerError" class="portal-stage hidden" data-stage-panel="SERVER_ERROR" data-http-status="503">
+          <div class="fault-box fault-503">
+            <div class="fault-code">503</div>
+            <h2>503 Service Temporarily Unavailable</h2>
+            <p>
+              Hệ thống Đăng ký môn học MyBK đang quá tải do lượng truy cập cao.
+              Vui lòng đợi một lát và thử lại.
+            </p>
+            <button id="btnRetryServerError" type="button" class="mybk-btn mybk-btn-primary">
+              Thử tải lại trang
+            </button>
+          </div>
+        </section>
+
+        <!-- Màn hình hết phiên SSO (SESSION_EXPIRED) -->
+        <section id="stageSessionExpired" class="portal-stage hidden" data-stage-panel="SESSION_EXPIRED">
+          <div class="fault-box fault-sso">
+            <div class="fault-code">SSO</div>
+            <h2>Phiên đăng nhập HCMUT SSO đã hết hạn</h2>
+            <p>
+              Tài khoản của bạn đã bị đăng xuất khỏi hệ thống xác thực tập trung CAS/SSO.
+              Vui lòng đăng nhập lại trên cổng MyBK để tiếp tục.
+            </p>
+            <button id="btnMockRelogin" type="button" class="mybk-btn mybk-btn-primary">
+              Đăng nhập lại SSO (Giả lập)
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Modal Chuyển lớp (⇄) -->
+      <div id="switchClassModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="switchModalTitle" data-modal-course="">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-header">
+            <h3 id="switchModalTitle" class="modal-title">Chuyển nhóm lớp</h3>
+            <button id="btnCloseSwitchModal" type="button" class="modal-close-btn" aria-label="Đóng">✕</button>
+          </div>
+          <div id="switchModalFeedback" class="modal-feedback hidden" data-feedback-type="" data-conflict-course=""></div>
+          <div id="switchModalBody" class="modal-body"></div>
+          <div class="modal-footer">
+            <button id="btnCancelSwitchModal" type="button" class="mybk-btn mybk-btn-secondary">Đóng</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal xác nhận Xóa nhóm lớp (Thay thế hoàn toàn window.confirm) -->
+      <div id="deleteConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" data-modal-course="">
+        <div class="modal-dialog modal-sm">
+          <div class="modal-header modal-header-danger">
+            <h3 id="deleteModalTitle" class="modal-title">Xác nhận xóa nhóm lớp</h3>
+            <button id="btnCloseDeleteModal" type="button" class="modal-close-btn" aria-label="Đóng">✕</button>
+          </div>
+          <div class="modal-body">
+            <p id="deleteModalMessage" class="confirm-text">
+              Bạn có chắc chắn muốn xóa môn học này khỏi Phiếu đăng ký không?
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button id="btnCancelDeleteModal" type="button" class="mybk-btn mybk-btn-secondary">Hủy bỏ</button>
+            <button id="btnConfirmDeleteModal" type="button" class="mybk-btn mybk-btn-danger">Xác nhận xóa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         BẢNG ĐIỀU KHIỂN KỊCH BẢN MÔ PHỎNG (Tách biệt hoàn toàn bằng data-mock-control="true")
+         ========================================================= -->
+    <aside id="simControlPanel" class="sim-panel" data-mock-control="true" aria-label="Bảng điều khiển kịch bản mô phỏng">
+      <div class="sim-header">
+        <span class="sim-badge">SIMULATION CONTROL PANEL</span>
+        <h2 class="sim-title">Điều khiển kịch bản Mock</h2>
+        <p class="sim-note">Tách biệt hoàn toàn khỏi khu vực MyBK (<code>data-mock-control="true"</code>). Adapter không bao giờ đọc vùng này.</p>
+      </div>
+
+      <div class="sim-section">
+        <label class="sim-label">Màn hình khởi đầu nhanh</label>
+        <div class="sim-stage-buttons">
+          <button type="button" class="sim-btn" data-sim-stage="PERIOD_LIST">A. Danh sách đợt</button>
+          <button type="button" class="sim-btn" data-sim-stage="PRE_REGISTERED_VIEW">B. Bảng xếp sẵn</button>
+          <button type="button" class="sim-btn active" data-sim-stage="ADJUSTMENT_VIEW">C. Đăng ký / Hiệu chỉnh</button>
+        </div>
+      </div>
+
+      <div class="sim-section">
+        <label for="simSwitchMode" class="sim-label">Chế độ nút Chuyển lớp (⇄)</label>
+        <select id="simSwitchMode" class="sim-select">
+          <option value="NORMAL">Bình thường</option>
+          <option value="ALWAYS_FAIL">Luôn thất bại rõ ràng ("Chức năng chuyển lớp tạm lỗi...")</option>
+        </select>
+      </div>
+
+      <div class="sim-section">
+        <label for="simServer503Mode" class="sim-label">Mô phỏng lỗi máy chủ 503</label>
+        <select id="simServer503Mode" class="sim-select">
+          <option value="OFF">Tắt</option>
+          <option value="TRANSIENT_N">Lỗi 503 tạm thời (lỗi N lần đầu rồi thành công)</option>
+          <option value="ALWAYS_503">Luôn lỗi 503</option>
+        </select>
+        <div id="sim503CountRow" class="sim-inline-row hidden">
+          <label for="sim503FailCount" class="sim-sublabel">Số lần lỗi đầu (N):</label>
+          <input id="sim503FailCount" type="number" min="1" max="10" value="2" class="sim-number-input">
+          <span id="sim503RemainingText" class="sim-counter">Còn: 2</span>
+        </div>
+      </div>
+
+      <div class="sim-section">
+        <label for="simNetworkDelay" class="sim-label">Độ trễ phản hồi mạng (ms)</label>
+        <select id="simNetworkDelay" class="sim-select">
+          <option value="0">0 ms (Tức thời)</option>
+          <option value="400" selected>400 ms (Mượt)</option>
+          <option value="1200">1200 ms (Chậm vừa)</option>
+          <option value="3500">3500 ms (Nghẽn nhẹ)</option>
+          <option value="7000">7000 ms (Nghẽn nặng / gần timeout)</option>
+        </select>
+      </div>
+
+      <div class="sim-section sim-checks">
+        <label class="sim-checkbox">
+          <input id="simUncertainCheckbox" type="checkbox">
+          <span>Mô phỏng trạng thái không rõ (UNCERTAIN – DOM treo không cập nhật)</span>
+        </label>
+        <label class="sim-checkbox">
+          <input id="simEmptySearchCheckbox" type="checkbox">
+          <span>Mô phỏng tìm kiếm không ra kết quả</span>
+        </label>
+        <label class="sim-checkbox">
+          <input id="simSessionExpiredCheckbox" type="checkbox">
+          <span>Mô phỏng hết phiên SSO</span>
+        </label>
+      </div>
+
+      <div class="sim-section">
+        <button id="simResetBtn" type="button" class="sim-btn sim-btn-danger full-width">
+          Reset dữ liệu Mock về mặc định
+        </button>
+      </div>
+
+      <div class="sim-section sim-hints">
+        <div class="sim-label">Kịch bản dữ liệu có sẵn (cho M2 &amp; M3)</div>
+        <ul>
+          <li><code>CO2001</code>: <code>L02</code> (25/40 trống nhiều), <code>L03</code> (40/40 đầy), <code>L04</code> (39/40 còn 1 chỗ), <code>L05</code> (37/40 còn 3 chỗ).</li>
+          <li><strong>Nhóm ghép</strong>: <code>CO2039</code> (<code>L02_L03</code>), <code>CO2017</code> (<code>L01_L02</code> đang 40/40).</li>
+          <li><strong>Multi-pass</strong>: <code>IM1031</code> → <code>L05</code> (T5 4-5-6 bị <code>MT2013</code> chiếm); <code>MT2013</code> → <code>L02</code> (T2 2-3 trống).</li>
+          <li><strong>Deadlock</strong>: <code>IM1031</code> → <code>L08</code> (T6 4-5-6) &amp; <code>CO2017</code> → <code>L04_L04</code> (T4 4-5-6).</li>
+          <li><strong>Bổ sung (ADD)</strong>: <code>CO3001</code>, <code>CO3005</code>.</li>
+        </ul>
+      </div>
+
+      <div class="sim-section sim-log-box">
+        <div class="sim-log-header">
+          <span class="sim-label">Mini-log thao tác Mock</span>
+          <button id="simClearLogBtn" type="button" class="sim-link-btn">Xóa</button>
+        </div>
+        <div id="simMiniLog" class="sim-mini-log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Nạp tách biệt trang Mock và cầu nối Content Script (tuân thủ chặt MV3 CSP) -->
+  <script type="module" src="./mock-mybk.js"></script>
+  <script type="module" src="../content/content.js"></script>
+</body>
+</html>

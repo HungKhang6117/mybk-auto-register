@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBK Auto Register – Trình chạy Unit Test trên Chrome</title>
+  <link rel="stylesheet" href="./test-runner.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <span class="badge">v1.0.0 RELEASE VERIFICATION · PURE ES MODULES</span>
+        <h1>Trình chạy Unit Test – RegistrationEngine (15 bài)</h1>
+        <p class="subtitle">
+          Chạy hoàn toàn trên Chrome Extension không cần Node.js. Kiểm chứng đầy đủ State Machine,
+          Multi-pass Deferral, Deadlock, Fallback 4 lớp, Backoff 503, DRY-RUN và cơ chế xóa môn an toàn v1.0.0.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="runAllTestsBtn" type="button" class="btn btn-primary">
+          ▶ Chạy toàn bộ 15 bài kiểm thử
+        </button>
+      </div>
+    </header>
+
+    <section class="summary-bar" aria-live="polite">
+      <div class="stat-card">
+        <span class="stat-label">Tổng số bài</span>
+        <strong id="statTotal" class="stat-value">15</strong>
+      </div>
+      <div class="stat-card stat-pass">
+        <span class="stat-label">Pass</span>
+        <strong id="statPass" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card stat-fail">
+        <span class="stat-label">Fail</span>
+        <strong id="statFail" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Thời gian chạy</span>
+        <strong id="statDuration" class="stat-value">0 ms</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">MyBKAdapter (M4)</span>
+        <strong id="statAdapterStatus" class="stat-value stat-muted">Đang kiểm tra...</strong>
+      </div>
+    </section>
+
+    <section class="results-panel">
+      <div class="results-header">
+        <h2>Danh sách 15 bài kiểm thử độc lập</h2>
+        <span id="runnerStateText" class="runner-state">Sẵn sàng chạy</span>
+      </div>
+      <div id="testList" class="test-list"></div>
+    </section>
+  </div>
+
+  <script type="module" src="./test-runner.js"></script>
+</body>
+</html>

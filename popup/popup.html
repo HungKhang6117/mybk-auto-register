@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBK Auto Register</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Thanh tiêu đề -->
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <h1 class="app-title">MyBK Auto Register</h1>
+          <p class="app-subtitle">Hỗ trợ ĐKMH Đợt 2 – HCMUT (v1.0.0)</p>
+        </div>
+        <span id="saveIndicator" class="save-indicator" aria-live="polite">Đã đồng bộ</span>
+      </div>
+      <div id="modeBadge" class="mode-badge mode-mock" role="status">
+        CHẾ ĐỘ THỬ NGHIỆM (MOCK)
+      </div>
+    </header>
+
+    <!-- Khu vực thông báo phản hồi / lỗi -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+
+    <main class="app-main">
+      <!-- Bộ chọn chế độ hoạt động có khóa an toàn -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2 class="card-title">Chế độ hoạt động</h2>
+          <span id="adapterReadyTag" class="muted-tag tag-warn">MyBK v1.0: Đang kiểm tra...</span>
+        </div>
+
+        <div class="mode-selector" role="radiogroup" aria-label="Chọn chế độ hoạt động">
+          <button id="modeBtnMock" type="button" class="mode-opt active" data-mode="TEST_MOCK">
+            <span class="mode-opt-title">TEST_MOCK</span>
+            <span class="mode-opt-sub">Trang giả lập (Mở sẵn)</span>
+          </button>
+          <button id="modeBtnDryRun" type="button" class="mode-opt" data-mode="DRY_RUN_MYBK">
+            <span class="mode-opt-title">DRY_RUN_MYBK</span>
+            <span id="dryRunModeSub" class="mode-opt-sub">Chờ DOM thật (M4)</span>
+          </button>
+          <button id="modeBtnLive" type="button" class="mode-opt mode-opt-locked" data-mode="LIVE_MYBK">
+            <span class="mode-opt-title">🔒 LIVE_MYBK</span>
+            <span id="liveModeSub" class="mode-opt-sub">Đang khóa (Chờ M4)</span>
+          </button>
+        </div>
+
+        <div id="modeGuardNote" class="mode-guard-note">
+          Đang ở chế độ thử nghiệm an toàn <strong>TEST_MOCK</strong>. Mọi thao tác chỉ tác động trên trang giả lập nội bộ.
+        </div>
+
+        <!-- Hộp mở khóa LIVE_MYBK (hiển thị khi người dùng bấm kiểm tra LIVE_MYBK) -->
+        <div id="liveUnlockPanel" class="live-unlock-panel hidden">
+          <div class="live-unlock-title">Cơ chế khóa an toàn chế độ LIVE_MYBK (2 điều kiện)</div>
+          <ul class="live-unlock-list">
+            <li id="liveCondAdapter">❌ Điều kiện 1: <code>MyBKAdapter.isImplemented === true</code> (chờ dữ liệu DOM thật ở Milestone 4).</li>
+            <li>🔒 Điều kiện 2: Xác nhận cam kết hiểu rõ rủi ro và gõ cụm từ <code>XAC NHAN CHAY THAT</code>.</li>
+          </ul>
+          <label class="checkbox-row">
+            <input id="liveRiskAckCheckbox" type="checkbox" disabled>
+            <span>Tôi hiểu rõ chế độ LIVE sẽ thao tác trực tiếp trên tài khoản MyBK thật.</span>
+          </label>
+          <div class="live-unlock-input-row">
+            <input
+              id="liveConfirmPhraseInput"
+              type="text"
+              class="form-input"
+              placeholder="Gõ: XAC NHAN CHAY THAT"
+              autocomplete="off"
+              disabled
+            >
+            <button id="confirmLiveUnlockBtn" type="button" class="btn btn-danger btn-xs" disabled>
+              Mở khóa LIVE
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phần thông tin chung -->
+      <section class="card">
+        <h2 class="card-title">1. Thông tin chung</h2>
+        <div class="form-group">
+          <label for="termPeriodInput" class="form-label">Học kỳ &amp; Đợt đăng ký</label>
+          <input
+            id="termPeriodInput"
+            type="text"
+            class="form-input"
+            placeholder="VD: HK261 - Đợt 2"
+            autocomplete="off"
+          >
+        </div>
+      </section>
+
+      <!-- Phần cấu hình thời gian -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2 class="card-title">2. Lập lịch chạy tự động</h2>
+          <span id="timezoneLabel" class="muted-tag">Múi giờ cục bộ</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="scheduleDateInput" class="form-label">Ngày chạy</label>
+            <input id="scheduleDateInput" type="date" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="scheduleTimeInput" class="form-label">Giờ : Phút : Giây</label>
+            <input id="scheduleTimeInput" type="time" step="1" class="form-input">
+          </div>
+        </div>
+
+        <div class="clock-sync-bar">
+          <div class="clock-sync-info">
+            <span class="clock-sync-label">Lệch đồng hồ:</span>
+            <strong id="clockOffsetText" class="clock-sync-val">Chưa đo</strong>
+          </div>
+          <button id="calibrateClockBtn" type="button" class="btn btn-subtle btn-xs">
+            Đo lệch giờ
+          </button>
+        </div>
+        <div id="clockSyncNote" class="field-hint">
+          Đo 1 lần qua HTTP HEAD cùng nguồn gốc trên tab MyBK đang mở để tự bù sai lệch khi lên lịch (ngưỡng an toàn ±120s).
+        </div>
+
+        <div class="notice-box" role="note">
+          <p class="notice-title">Điều kiện vận hành bắt buộc:</p>
+          <ul class="notice-list">
+            <li>Trình duyệt Chrome phải <strong>đang mở</strong> và máy tính <strong>không ở chế độ ngủ (Sleep)</strong>.</li>
+            <li>Đã đăng nhập MyBK và mở sẵn tab đăng ký (hoặc mở sẵn trang mô phỏng khi ở chế độ MOCK).</li>
+            <li><code>chrome.alarms</code> có thể có sai số nhỏ và <strong>không thể đánh thức</strong> máy tính đang ngủ.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Phần cấu hình an toàn (có thể đóng mở) -->
+      <section class="card">
+        <details id="safetyDetails" class="collapsible">
+          <summary class="collapsible-summary">
+            <span class="card-title-inline">3. Cấu hình an toàn &amp; chống nghẽn</span>
+            <span class="summary-hint">Mở rộng</span>
+          </summary>
+
+          <div class="collapsible-body">
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="minSlotsInput" class="form-label">
+                  Chỗ trống tối thiểu (N)
+                </label>
+                <input
+                  id="minSlotsInput"
+                  type="number"
+                  min="1"
+                  max="50"
+                  step="1"
+                  class="form-input"
+                >
+                <span class="field-hint">Bắt buộc trước khi xóa môn dự phòng</span>
+              </div>
+
+              <div class="form-group">
+                <label for="maxRetriesInput" class="form-label">
+                  Thử lại lỗi 502/503/504
+                </label>
+                <input
+                  id="maxRetriesInput"
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="1"
+                  class="form-input"
+                >
+                <span class="field-hint">Tối đa số lần thử (backoff + jitter)</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="baseBackoffInput" class="form-label">
+                Khoảng nghỉ cơ sở (ms)
+              </label>
+              <input
+                id="baseBackoffInput"
+                type="number"
+                min="500"
+                max="60000"
+                step="500"
+                class="form-input"
+              >
+              <span class="field-hint">Thời gian nghỉ nền khi gặp nghẽn mạng (mặc định 3000ms)</span>
+            </div>
+
+            <div class="toggle-list">
+              <label class="checkbox-row">
+                <input id="soundAlertCheckbox" type="checkbox">
+                <span>Bật âm thanh cảnh báo khi hoàn tất hoặc gặp lỗi</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="keepAliveCheckbox" type="checkbox">
+                <span>Bật giữ phiên nhẹ nhàng (session keep-alive)</span>
+              </label>
+            </div>
+
+            <div class="gate-settings-box">
+              <div class="gate-settings-title">Canh cổng có kiểm soát &amp; Tab Handoff (MyBK thật)</div>
+              <label class="checkbox-row">
+                <input id="gateEntryCheckbox" type="checkbox">
+                <span>Bật Canh cổng tự động từ nút "Đăng ký Môn học" (chỉ bấm 1 lần, reload 1 tab)</span>
+              </label>
+
+              <div class="grid-3">
+                <div class="form-group">
+                  <label for="gateLoadTimeoutInput" class="form-label">Chờ tải cổng (ms)</label>
+                  <input
+                    id="gateLoadTimeoutInput"
+                    type="number"
+                    min="5000"
+                    max="30000"
+                    step="500"
+                    class="form-input"
+                  >
+                </div>
+                <div class="form-group">
+                  <label for="gateMaxAttemptsInput" class="form-label">Số lượt tối đa</label>
+                  <input
+                    id="gateMaxAttemptsInput"
+                    type="number"
+                    min="1"
+                    max="50"
+                    step="1"
+                    class="form-input"
+                  >
+                </div>
+                <div class="form-group">
+                  <label for="gateRetryDelayInput" class="form-label">Nghỉ thử lại (ms)</label>
+                  <input
+                    id="gateRetryDelayInput"
+                    type="number"
+                    min="500"
+                    max="30000"
+                    step="250"
+                    class="form-input"
+                  >
+                </div>
+              </div>
+              <span class="field-hint">
+                Nếu tab `/dkmh/` gặp 500/502/503/504 hoặc quá thời gian tải, chỉ reload đúng tab đích (+ jitter 0–1s), dừng ngay nếu hết phiên SSO hoặc bấm STOP.
+              </span>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Phần danh sách môn học -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2 class="card-title">4. Kế hoạch môn học (<span id="courseCount">0</span>)</h2>
+          <div class="header-actions">
+            <button id="saveConfigBtn" type="button" class="btn btn-subtle btn-xs">
+              Lưu cấu hình
+            </button>
+            <button id="addCourseBtn" type="button" class="btn btn-primary btn-xs">
+              + Thêm môn
+            </button>
+          </div>
+        </div>
+        <div class="utility-toolbar">
+          <span class="section-desc-inline">Thực hiện tuần tự từ trên xuống dưới.</span>
+          <div class="utility-actions">
+            <button id="exportPlanBtn" type="button" class="btn btn-subtle btn-xs" title="Xuất danh sách môn học ra file JSON">
+              Xuất JSON
+            </button>
+            <button id="importPlanBtn" type="button" class="btn btn-subtle btn-xs" title="Nhập danh sách môn học từ file JSON">
+              Nhập JSON
+            </button>
+            <input id="importPlanFileInput" type="file" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+
+        <div id="courseList" class="course-list"></div>
+      </section>
+
+      <!-- Khu vực nút điều khiển -->
+      <section class="card">
+        <h2 class="card-title">5. Điều khiển</h2>
+
+        <div class="control-grid">
+          <button id="scheduleBtn" type="button" class="btn btn-primary">
+            Lên lịch
+          </button>
+          <button id="cancelScheduleBtn" type="button" class="btn btn-secondary">
+            Hủy lịch
+          </button>
+          <button id="openMockBtn" type="button" class="btn btn-outline">
+            Mở trang mô phỏng
+          </button>
+          <button id="runMockCheckBtn" type="button" class="btn btn-outline">
+            Kiểm tra trang Mock
+          </button>
+        </div>
+
+        <label class="checkbox-row dry-run-toggle">
+          <input id="mockDryRunCheckbox" type="checkbox">
+          <span>Chạy chỉ đọc (DRY-RUN trên Mock – chỉ mô phỏng kế hoạch, không thay đổi dữ liệu)</span>
+        </label>
+
+        <button id="runMockExecBtn" type="button" class="btn btn-run-mock">
+          ▶ Chạy thử mô phỏng (Engine M3)
+        </button>
+
+        <button id="emergencyStopBtn" type="button" class="btn btn-stop">
+          DỪNG KHẨN CẤP (STOP)
+        </button>
+
+        <button id="openTestRunnerBtn" type="button" class="btn btn-test-runner">
+          🧪 Mở trình chạy Unit Test (15 bài)
+        </button>
+      </section>
+
+      <!-- Khu vực trạng thái & log gần đây -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2 class="card-title">6. Trạng thái &amp; Nhật ký</h2>
+          <div class="header-actions">
+            <button id="copyLogsBtn" type="button" class="btn btn-subtle btn-xs" title="Sao chép toàn bộ nhật ký vào clipboard">
+              Sao chép log
+            </button>
+            <button id="exportLogsBtn" type="button" class="btn btn-subtle btn-xs" title="Tải nhật ký dưới dạng file văn bản (.txt)">
+              Xuất log (.txt)
+            </button>
+            <button id="clearLogsBtn" type="button" class="btn btn-subtle btn-xs">
+              Xóa log
+            </button>
+          </div>
+        </div>
+
+        <div class="status-panel">
+          <div class="status-row">
+            <span class="status-key">Trạng thái:</span>
+            <span id="runStateBadge" class="state-badge state-idle">Sẵn sàng</span>
+          </div>
+          <div class="status-row">
+            <span class="status-key">Lịch kế tiếp:</span>
+            <span id="nextScheduleText" class="status-val">Chưa có lịch</span>
+          </div>
+          <div id="lastCheckText" class="status-note">
+            Chưa thực hiện kiểm tra sẵn sàng.
+          </div>
+        </div>
+
+        <!-- Tiến trình thực thi trực tiếp từng môn (Milestone 3) -->
+        <div id="executionProgressBox" class="progress-box hidden">
+          <div class="progress-header">
+            <span class="progress-title">Tiến trình thực thi từng môn</span>
+            <span id="progressPassBadge" class="pass-badge">Lượt 1</span>
+          </div>
+          <div class="progress-meta">
+            <span id="progressCountText">0 / 0 môn</span>
+            <span id="progressActiveCourseText">Chờ xử lý</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div id="progressBarFill" class="progress-fill"></div>
+          </div>
+          <div id="courseProgressList" class="course-progress-list"></div>
+        </div>
+
+        <!-- Tóm tắt kết quả đọc DOM từ trang đích (Mock / MyBK thật) -->
+        <div id="mockInspectionBox" class="inspection-box hidden">
+          <div class="inspection-header">
+            <span id="inspectionTitle" class="inspection-title">Kết quả đọc DOM trang đích</span>
+            <button id="navigateToAdjBtn" type="button" class="btn btn-outline btn-xs hidden">
+              Vào Màn hình C
+            </button>
+          </div>
+          <div class="inspection-meta">
+            <div class="inspection-row">
+              <span>Màn hình:</span>
+              <strong id="inspectStageText">--</strong>
+            </div>
+            <div class="inspection-row">
+              <span>Mã đợt:</span>
+              <strong id="inspectPeriodText">--</strong>
+            </div>
+            <div class="inspection-row">
+              <span>Phiên SSO:</span>
+              <strong id="inspectSsoText">--</strong>
+            </div>
+          </div>
+          <div id="inspectCourseList" class="inspect-course-list"></div>
+          <div id="inspectionFootnote" class="inspection-footnote">
+            Chế độ kiểm tra chỉ đọc DOM (không thay đổi dữ liệu).
+          </div>
+        </div>
+
+        <div id="logList" class="log-list" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
